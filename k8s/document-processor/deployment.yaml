@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-processor
+  namespace: yellowpad
+  labels:
+    app: document-processor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: document-processor
+  template:
+    metadata:
+      labels:
+        app: document-processor
+    spec:
+      containers:
+        - name: document-processor
+          image: yellowpad/document-processor:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: yellowpad-config
+            - secretRef:
+                name: yellowpad-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          # startupProbe suspends liveness/readiness until the app is up.
+          # Gives up to 30 * 5s = 150s for postgres/redis/minio to become ready.
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8001
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8001
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8001
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
