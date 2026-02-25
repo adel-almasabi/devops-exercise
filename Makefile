@@ -30,7 +30,7 @@ deploy:
 	kubectl apply -k k8s/
 	@echo ""
 	@echo "Waiting for infrastructure pods to become ready (up to 120s)..."
-	kubectl rollout status deployment/postgres          -n $(NAMESPACE) --timeout=120s
+	kubectl rollout status statefulset/postgres          -n $(NAMESPACE) --timeout=120s
 	kubectl rollout status deployment/redis             -n $(NAMESPACE) --timeout=60s
 	kubectl rollout status deployment/minio             -n $(NAMESPACE) --timeout=60s
 	@echo ""
